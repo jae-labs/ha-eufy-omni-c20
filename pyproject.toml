@@ -1,0 +1,17 @@
+[project]
+name = "ha-eufy-omni-c20"
+version = "0.1.0"
+description = "Home Assistant custom integration for the Eufy Omni C20 (T2280) robot vacuum."
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]

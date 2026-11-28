@@ -1,0 +1,49 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect Eufy Omni C20",
+        "description": "Sign in with your Eufy account. Only Eufy Omni C20 (T2280) devices are discovered.",
+        "data": {
+          "email": "Email",
+          "password": "Password",
+          "country": "Country code (e.g. US, GB, DE)"
+        }
+      },
+      "captcha": {
+        "title": "Captcha verification",
+        "description": "Enter the characters shown in the image:\n\n![Captcha]({captcha_image})",
+        "data": {
+          "captcha": "Captcha text"
+        }
+      },
+      "two_factor": {
+        "title": "Two-factor verification",
+        "description": "Enter the verification code sent to your Eufy account.",
+        "data": {
+          "code": "Verification code"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Eufy Omni C20",
+        "description": "Your Eufy session for {email} expired or was signed out on another device. Enter your password to sign in again.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not connect to Eufy cloud.",
+      "invalid_auth": "Invalid email or password.",
+      "invalid_captcha": "Incorrect captcha answer. Please try again.",
+      "invalid_code": "Invalid verification code.",
+      "unknown": "Unexpected error."
+    },
+    "abort": {
+      "already_configured": "This Eufy account is already configured.",
+      "cannot_connect": "Could not fetch devices from Eufy cloud.",
+      "no_c20_found": "No Eufy Omni C20 (T2280) was found on this account.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  }
+}

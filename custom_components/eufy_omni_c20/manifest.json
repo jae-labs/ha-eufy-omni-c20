@@ -1,0 +1,11 @@
+{
+  "domain": "eufy_omni_c20",
+  "name": "Eufy Omni C20",
+  "codeowners": ["@luiz1361"],
+  "config_flow": true,
+  "documentation": "https://github.com/jae-labs/ha-eufy-omni-c20",
+  "iot_class": "cloud_push",
+  "issue_tracker": "https://github.com/jae-labs/ha-eufy-omni-c20/issues",
+  "requirements": ["paho-mqtt>=2.1.0"],
+  "version": "1.0.0"
+}

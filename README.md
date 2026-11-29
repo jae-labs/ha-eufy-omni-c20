@@ -1,5 +1,6 @@
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/github/license/jae-labs/ha-eufy-omni-c20" alt="License"></a>
+<a href="https://github.com/jae-labs/ha-eufy-omni-c20/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/jae-labs/ha-eufy-omni-c20/ci.yml?branch=main&label=CI" alt="CI"></a>
 <a href="https://github.com/jae-labs/ha-eufy-omni-c20/issues"><img src="https://img.shields.io/github/issues/jae-labs/ha-eufy-omni-c20" alt="GitHub issues"></a>
 <a href="https://github.com/jae-labs/ha-eufy-omni-c20/stargazers"><img src="https://img.shields.io/github/stars/jae-labs/ha-eufy-omni-c20" alt="GitHub stars"></a>
 <a href="https://github.com/jae-labs/ha-eufy-omni-c20/network"><img src="https://img.shields.io/github/forks/jae-labs/ha-eufy-omni-c20" alt="GitHub forks"></a>

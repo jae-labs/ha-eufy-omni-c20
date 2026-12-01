@@ -12,7 +12,7 @@ on:
         type: string
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
@@ -22,6 +22,8 @@ jobs:
   release:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Check Honeycomb configuration
         id: honeycomb-config
@@ -122,4 +124,5 @@ jobs:
           gh release create "$TAG" \
             --target "$(git rev-parse HEAD)" \
             --title "$TAG" \
-            --generate-notes
+            --generate-notes \
+            --latest

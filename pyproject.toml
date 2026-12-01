@@ -1,6 +1,6 @@
 [project]
 name = "ha-eufy-omni-c20"
-version = "1.0.4"
+version = "1.0.5"
 description = "Home Assistant custom integration for the Eufy Omni C20 (T2280) robot vacuum."
 requires-python = ">=3.12"
 dependencies = [

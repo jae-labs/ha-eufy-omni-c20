@@ -1,0 +1,21 @@
+---
+pre-commit:
+  jobs:
+    - name: python-fmt
+      glob: "**/*.py"
+      run: ruff format {staged_files}
+      stage_fixed: true
+    - name: python-lint
+      glob: "**/*.py"
+      run: ruff check {staged_files}
+    - name: github-actions-lint
+      glob: ".github/workflows/*.{yml,yaml}"
+      run: actionlint {staged_files}
+    - name: secrets-scan
+      run: gitleaks protect --staged --redact --verbose
+
+pre-push:
+  jobs:
+    - name: python-test
+      glob: "**/*.py"
+      run: pytest -v

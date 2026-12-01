@@ -87,41 +87,28 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
 
-      - name: Sync version metadata
+      - name: Package HACS release zip
         env:
           NEW_VERSION: ${{ steps.version.outputs.version }}
         run: |
           python3 - <<'PY'
-          import json, os, re
+          import json, os
           from pathlib import Path
 
           ver = os.environ["NEW_VERSION"]
           manifest_path = Path("custom_components/eufy_omni_c20/manifest.json")
           manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-          if manifest.get("version") != ver:
-              manifest["version"] = ver
-              manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-
-          pyproject_path = Path("pyproject.toml")
-          text = pyproject_path.read_text(encoding="utf-8")
-          updated = re.sub(r'(?m)^version = "[^"]+"$', f'version = "{ver}"', text, count=1)
-          if updated != text:
-              pyproject_path.write_text(updated, encoding="utf-8")
+          manifest["version"] = ver
+          manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
           PY
-          if [ -n "$(git status --porcelain)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add custom_components/eufy_omni_c20/manifest.json pyproject.toml
-            git commit -m "chore(release): bump version to v${NEW_VERSION} [skip ci]"
-            git push origin HEAD:main
-          fi
+          (cd custom_components/eufy_omni_c20 && zip -r ../../eufy_omni_c20.zip . -x "**/__pycache__/*" "**/*.pyc")
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          gh release create "$TAG" \
+          gh release create "$TAG" eufy_omni_c20.zip \
             --target "$(git rev-parse HEAD)" \
             --title "$TAG" \
             --generate-notes \

@@ -65,9 +65,23 @@ jobs:
           uv sync --locked --no-install-project --no-build --python "$(command -v python)"
           echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Run tests
-        run: pytest -v
+        run: python -m coverage run --branch --source=custom_components -m pytest -v
+      - name: Generate integration coverage report
+        run: |
+          mkdir -p coverage
+          python -m coverage lcov -o coverage/lcov.info
+          grep -q '^SF:custom_components/' coverage/lcov.info
+          python -m coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
       - name: Lint
         run: ruff check .
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: test-coverage
+          path: coverage/lcov.info
+          if-no-files-found: error
+          retention-days: 14
 
   repository-checks:
     name: Repository checks
@@ -80,3 +94,30 @@ jobs:
         env:
           RESULTS: ${{ toJSON(needs) }}
         run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
+
+  publish-coverage:
+    name: Publish coverage badge
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: repository-checks
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download this run's coverage report
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: test-coverage
+          path: coverage
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          use_oidc: true
+          files: coverage/lcov.info
+          disable_search: true
+          disable_telem: true
+          fail_ci_if_error: true

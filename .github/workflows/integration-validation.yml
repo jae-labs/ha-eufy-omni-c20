@@ -28,7 +28,7 @@ jobs:
       - name: Validate integration metadata
         id: validate
         continue-on-error: true
-        uses: home-assistant/actions/hassfest@f4ca6f671bd429efb108c0f2fa0ae8af0215986c
+        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
       - name: Report validation failure
         if: steps.validate.outcome == 'failure'
         run: |

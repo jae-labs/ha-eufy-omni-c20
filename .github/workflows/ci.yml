@@ -53,8 +53,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version-file: ".python-version"
-      - name: Install test dependencies
-        run: python -m pip install pytest cryptography aiohttp paho-mqtt ruff
+      - name: Set up uv
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: "0.13.9"
+          checksum: a7fbaff2b9a271d85c1bdb540941090fd1ce011797b4abeb48e4dcd39c2471d5
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - name: Install test dependencies from the lockfile
+        run: |
+          uv sync --locked --no-install-project --no-build --python "$(command -v python)"
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
       - name: Run tests
         run: pytest -v
       - name: Lint

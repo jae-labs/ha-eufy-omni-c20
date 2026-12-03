@@ -7,6 +7,15 @@ dependencies = [
     "paho-mqtt>=2.1.0",
 ]
 
+[dependency-groups]
+dev = [
+    "aiohttp",
+    "coverage==7.18.0",
+    "cryptography",
+    "pytest",
+    "ruff",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

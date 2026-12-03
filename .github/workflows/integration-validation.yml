@@ -1,0 +1,54 @@
+name: Home Assistant validation
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hassfest:
+    name: Hassfest (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate integration metadata
+        id: validate
+        continue-on-error: true
+        uses: home-assistant/actions/hassfest@f4ca6f671bd429efb108c0f2fa0ae8af0215986c
+      - name: Report validation failure
+        if: steps.validate.outcome == 'failure'
+        run: |
+          echo "::warning::Hassfest failed; see the validation step for details."
+          echo "Hassfest failed (advisory). See the validation step for details." >> "$GITHUB_STEP_SUMMARY"
+
+  hacs:
+    name: HACS (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate HACS repository
+        id: validate
+        continue-on-error: true
+        uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
+        with:
+          category: integration
+          comment: "false"
+      - name: Report validation failure
+        if: steps.validate.outcome == 'failure'
+        run: |
+          echo "::warning::HACS validation failed; see the validation step for details."
+          echo "HACS validation failed (advisory). See the validation step for details." >> "$GITHUB_STEP_SUMMARY"

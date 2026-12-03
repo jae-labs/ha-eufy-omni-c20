@@ -218,7 +218,10 @@ def test_bad_login_payload_fails_without_keeping_active_attempt(client, monkeypa
 def test_discovery_deduplicates_and_filters_inventory_then_overlays_scalar_snapshots(client, monkeypatch):
     service = AsyncMock(side_effect=[
         {"house_infos": ["ignored", {"house_id": ""}, {"house_id": "house-1"}, {"house_id": "unavailable"}]},
-        {"devices": [None, {"device_model": "different"}, {"device_model": "T2280"}]},
+        {"devices": [
+            None, {"device_model": "different"}, {"device_model": "T2280"},
+            {"device_model": "T2280", "device_sn": "test-c20", "device_name": "Prior entry"},
+        ]},
         {"devices": [
             {"device_model": "T2280", "device_sn": "test-c20", "main_sw_version": "test-1.0", "params": [
                 {"param_type": 163, "param_value": 58}, None, {"param_type": "163", "param_value": "ignored"},
@@ -236,7 +239,9 @@ def test_discovery_deduplicates_and_filters_inventory_then_overlays_scalar_snaps
         ]},
     ])
     monkeypatch.setattr(client, "post_service", service)
-    devices = {d.sn: d for d in asyncio.run(client.get_c20_devices())}
+    inventory = asyncio.run(client.get_c20_devices())
+    assert len(inventory) == 2
+    devices = {d.sn: d for d in inventory}
     assert set(devices) == {"test-c20", "another"}
     assert devices["test-c20"] == api.C20DeviceInfo(
         "test-c20", "Eufy Omni C20", "T2280", firmware_version="test-1.0",

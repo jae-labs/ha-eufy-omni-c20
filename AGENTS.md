@@ -7,12 +7,12 @@
 
 ## Commands
 
-- `uv run --with pytest --with cryptography --with aiohttp --with paho-mqtt pytest -v` — run unit tests
-- `uv run --with ruff ruff check .` — lint
+- `uv run --locked --no-build pytest -v` — run unit tests
+- `uv run --locked --no-build ruff check .` — lint
 
 ## Constraints
 
 - Scope strictly to model `T2280`; ignore all other Eufy devices.
 - DP 154 writes must use `preserve_c20_clean_param` and fail closed when a complete recent report is unavailable.
 - Generate a unique `openudid` per config entry; never reuse a deterministic email-derived ID.
-- Keep zero external protobuf dependencies; keep `uv.lock` untracked.
+- Keep zero external protobuf dependencies. Commit `uv.lock` whenever development dependencies change.

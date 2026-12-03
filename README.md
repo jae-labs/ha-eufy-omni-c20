@@ -45,26 +45,26 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ### Local Development
 
-Requires Python `>=3.12` and `uv`.
+Requires Python `>=3.12` and [`uv`](https://docs.astral.sh/uv/). CI and release use the same committed `uv.lock`.
 
 1. Run the test suite.
 
    ```bash
-   uv run --with pytest --with cryptography --with aiohttp --with paho-mqtt pytest -v
+   uv run --locked --no-build pytest -v
    ```
 
 2. Run the linter.
 
    ```bash
-   uv run --with ruff ruff check .
+   uv run --locked --no-build ruff check .
    ```
 
 Common commands:
 
 | Command | Purpose |
 | --- | --- |
-| `uv run --with pytest --with cryptography --with aiohttp --with paho-mqtt pytest -v` | Run unit tests |
-| `uv run --with ruff ruff check .` | Run Ruff lint checks |
+| `uv run --locked --no-build pytest -v` | Run unit tests |
+| `uv run --locked --no-build ruff check .` | Run Ruff lint checks |
 | `python3 -m py_compile custom_components/eufy_omni_c20/*.py custom_components/eufy_omni_c20/api/*.py` | Verify syntax |
 
 ## Project Structure
@@ -91,7 +91,8 @@ custom_components/eufy_omni_c20/
   translations/en.json         English translations
 tests/                         unit tests for crypto, cloud recovery, and DP codecs
 hacs.json                      HACS metadata
-pyproject.toml                 pytest and ruff configuration
+pyproject.toml                 test dependency declarations and pytest/Ruff configuration
+uv.lock                        locked development and CI dependencies
 ```
 
 ## Contributing

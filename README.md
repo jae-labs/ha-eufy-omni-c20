@@ -19,10 +19,10 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ## Stack
 
-- Python 3.12+ (Home Assistant `2025.1.0+`)
-- `aiohttp` and `cryptography` (bundled with Home Assistant)
-- `paho-mqtt` for mutual-TLS Anker AIoT MQTT push
-- Pure-Python protobuf DP codec (no external `protobuf` dependency)
+- Python, Home Assistant
+- `aiohttp` and `cryptography`
+- `paho-mqtt`, Anker AIoT MQTT
+- Pure-Python protobuf DP codec
 - Pytest and Ruff
 
 ## Entities
@@ -38,6 +38,8 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ## Quick Start
 
+Home Assistant compatibility is declared in [`hacs.json`](hacs.json).
+
 ### Home Assistant (HACS / Marketplace)
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jae-labs&repository=ha-eufy-omni-c20&category=integration)
@@ -48,7 +50,8 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ### Local Development
 
-Requires Python `>=3.12` and [`uv`](https://docs.astral.sh/uv/). CI and release use the same committed `uv.lock`.
+Python requirements are in [`pyproject.toml`](pyproject.toml) and the development version is in
+[`.python-version`](.python-version). Use [`uv`](https://docs.astral.sh/uv/) with [`uv.lock`](uv.lock).
 
 1. Run the test suite.
 

@@ -10,3 +10,9 @@ venv/
 *.egg-info/
 dist/
 build/
+
+# Local coverage data and reports
+.coverage
+.coverage.*
+/coverage/
+/htmlcov/

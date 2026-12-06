@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, edited]
     branches:
       - main
 
@@ -136,10 +137,16 @@ jobs:
           printf '\njob.status=%s\nci.signal=job\n' "$CI_JOB_RESULT" >> "$BUILDEVENT_FILE"
           buildevents build "$trace_id" "$CI_JOB_START" "$CI_JOB_RESULT"
 
+  security-delta:
+    if: github.event_name == 'pull_request'
+    uses: jae-labs/.github/.github/workflows/security-delta-reusable.yml@d449f31d3130e9be84418e1151ad0bbcd6bf7966
+    with:
+      bandit: true
+
   repository-checks:
     name: Repository checks
     if: ${{ always() }}
-    needs: [test]
+    needs: [test, security-delta]
     runs-on: ubuntu-latest
     permissions: {}
     steps:
@@ -154,7 +161,11 @@ jobs:
       - name: Require all CI jobs to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
-        run: echo "$RESULTS" | jq -e 'all(.[]; .result == "success")' > /dev/null
+        run: |
+          jq -e --arg event "$GITHUB_EVENT_NAME" '
+            (.["security-delta"].result == (if $event == "pull_request" then "success" else "skipped" end))
+            and (del(.["security-delta"]) | all(.[]; .result == "success"))
+          ' <<< "$RESULTS" > /dev/null
 
       - name: Set up Honeycomb Buildevents
         id: honeycomb_buildevents

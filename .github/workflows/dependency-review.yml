@@ -2,47 +2,46 @@
 name: Dependency Review
 
 "on":
-  pull_request:
-    branches: [main]
-    paths:
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - '.github/workflows/dependency-review.yml'
+  workflow_call:
 
 permissions:
   contents: read
   pull-requests: read
 
-concurrency:
-  group: dependency-review-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
-
 jobs:
   review:
-    name: Review dependency changes (report only)
+    name: Review dependency changes
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # ratchet:actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Identify applicable changes
+        id: changes
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: |
+          set -euo pipefail
+          [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          git diff --name-only -z "$BASE_SHA" "$GITHUB_SHA" -- \
+            pyproject.toml uv.lock .github/workflows/dependency-review.yml > "$RUNNER_TEMP/dependency-review-changes"
+          if [[ -s "$RUNNER_TEMP/dependency-review-changes" ]]; then
+            echo 'applicable=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'applicable=false' >> "$GITHUB_OUTPUT"
+          fi
       - name: Review new high and critical advisories
-        id: review
-        # The action's warn-only option ignores its severity threshold.
-        continue-on-error: true
+        if: steps.changes.outputs.applicable == 'true'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
+          base-ref: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          head-ref: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           fail-on-severity: high
           fail-on-scopes: runtime, development, unknown
           license-check: true
           comment-summary-in-pr: never
-
-      - name: Distinguish reported advisories from review errors
-        if: steps.review.outcome == 'failure'
-        env:
-          VULNERABLE_CHANGES: ${{ steps.review.outputs.vulnerable-changes }}
-        run: |
-          if jq -e 'type == "array" and any(.[]; any(.vulnerabilities[]?; .severity == "high" or .severity == "critical"))' \
-              <<< "$VULNERABLE_CHANGES" > /dev/null; then
-            echo "::warning title=Dependency Review (report only)::New high or critical advisory detected; see the job summary."
-          else
-            echo "::error title=Dependency Review unavailable::The scan did not complete. Check the preceding action output for dependency graph, access, or API errors."
-            exit 1
-          fi
+          retry-on-snapshot-warnings: true
+          retry-on-snapshot-warnings-timeout: 180

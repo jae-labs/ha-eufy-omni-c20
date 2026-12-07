@@ -15,4 +15,4 @@ concurrency:
 
 jobs:
   validate:
-    uses: jae-labs/.github/.github/workflows/eufy-integration-validation.yml@7f25ce1d354202145904e981283935deb0e90b9e
+    uses: jae-labs/.github/.github/workflows/eufy-integration-validation.yml@aac47cfe09a0dd795bf689842fb2e9acc403a661

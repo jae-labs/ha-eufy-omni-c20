@@ -1,7 +1,6 @@
 name: Home Assistant validation
 
 on:
-  workflow_call:
   push:
     branches:
       - main
@@ -15,26 +14,5 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  hassfest:
-    name: Hassfest
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Validate integration metadata
-        id: validate
-        uses: home-assistant/actions/hassfest@9e9565e68f5a70d874202871f4c4064d23814235
-
-  hacs:
-    name: HACS
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Validate HACS repository
-        id: validate
-        uses: hacs/action@d556e736723344f83838d08488c983a15381059a # 22.5.0
-        with:
-          category: integration
-          comment: "false"
+  validate:
+    uses: jae-labs/.github/.github/workflows/eufy-integration-validation.yml@7f25ce1d354202145904e981283935deb0e90b9e

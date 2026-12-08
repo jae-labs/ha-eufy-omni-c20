@@ -21,11 +21,9 @@ concurrency:
 jobs:
   release:
     if: github.actor != 'github-actions[bot]'
-    uses: jae-labs/.github/.github/workflows/eufy-release.yml@main
+    uses: jae-labs/.github/.github/workflows/reusable-cd-hacs-release.yml@main
     permissions:
       contents: write
     with:
       component: eufy_omni_c20
       version: ${{ inputs.version || '' }}
-    secrets:
-      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}

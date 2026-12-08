@@ -31,9 +31,10 @@ jobs:
   ci-gate:
     name: CI Gate
     if: ${{ always() }}
-    needs: shared-ci
-    runs-on: ubuntu-latest
+    needs: [shared-ci]
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions: {}
     steps:
       - name: Require Eufy CI to pass
         uses: jae-labs/.github/.github/actions/ci-gate-results@aac47cfe09a0dd795bf689842fb2e9acc403a661

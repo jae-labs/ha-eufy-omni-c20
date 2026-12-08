@@ -16,3 +16,5 @@ concurrency:
 jobs:
   validate:
     uses: jae-labs/.github/.github/workflows/eufy-integration-validation.yml@main
+    secrets:
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}

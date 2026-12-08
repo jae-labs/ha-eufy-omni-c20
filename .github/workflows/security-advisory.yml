@@ -16,5 +16,7 @@ concurrency:
 jobs:
   security:
     uses: jae-labs/.github/.github/workflows/security-advisory-reusable.yml@main
+    secrets:
+      HONEYCOMB_API_KEY: ${{ secrets.HONEYCOMB_API_KEY }}
     with:
       bandit: true

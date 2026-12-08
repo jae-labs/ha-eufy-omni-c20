@@ -18,7 +18,7 @@ concurrency:
 jobs:
   shared-ci:
     name: Eufy CI
-    uses: jae-labs/.github/.github/workflows/ci-eufy.yml@28db4b8840b9874ddf9e7cbddc396cf236abcbaf
+    uses: jae-labs/.github/.github/workflows/ci-eufy.yml@main
     permissions:
       contents: read
       actions: read

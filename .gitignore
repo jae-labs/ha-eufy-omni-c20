@@ -1,3 +1,4 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
@@ -6,7 +7,6 @@ venv/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
-.DS_Store
 *.egg-info/
 dist/
 build/
@@ -16,3 +16,26 @@ build/
 .coverage.*
 /coverage/
 /htmlcov/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+# Agent and AI tooling state
+.claude/
+.codex/
+.antigravitycli/

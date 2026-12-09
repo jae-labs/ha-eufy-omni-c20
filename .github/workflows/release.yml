@@ -27,3 +27,5 @@ jobs:
     with:
       component: eufy_omni_c20
       version: ${{ inputs.version || '' }}
+    secrets:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}

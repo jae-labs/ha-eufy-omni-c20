@@ -15,5 +15,3 @@ concurrency:
 jobs:
   security:
     uses: jae-labs/.github/.github/workflows/reusable-ops-security-advisory.yml@main
-    with:
-      bandit: true

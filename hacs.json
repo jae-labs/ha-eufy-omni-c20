@@ -1,7 +1,7 @@
 {
   "name": "Eufy Omni C20",
-  "render_readme": true,
   "homeassistant": "2025.1.0",
+  "hide_default_branch": true,
   "zip_release": true,
   "filename": "eufy_omni_c20.zip"
 }

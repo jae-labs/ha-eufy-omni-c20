@@ -23,7 +23,7 @@ from custom_components.eufy_omni_c20.api.crypto import (
 
 def test_body_encrypt_decrypt_roundtrip() -> None:
     share_key = "0123456789abcdef0123456789abcdef"
-    plaintext = '{"device_sn":"T2280P1024000001"}'
+    plaintext = '{"device_sn":"fixture-device-serial"}'
     enc = encrypt_body(plaintext, share_key)
     assert enc != plaintext
     assert decrypt_body(enc, share_key).decode("utf-8") == plaintext

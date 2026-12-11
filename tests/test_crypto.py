@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import base64
+import importlib
 import secrets
 
+import pytest
 from cryptography.hazmat.primitives import padding, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -29,12 +31,17 @@ def test_body_encrypt_decrypt_roundtrip() -> None:
     assert decrypt_body(enc, share_key).decode("utf-8") == plaintext
 
 
-def test_sign_request_deterministic() -> None:
+def test_sign_request_matches_reference_vectors() -> None:
     share_key = "0123456789abcdef0123456789abcdef"
-    sig1 = sign_request(share_key, "1700000000", "nonce123", "YWJj")
-    sig2 = sign_request(share_key, "1700000000", "nonce123", "YWJj")
-    assert sig1 == sig2
-    assert len(sig1) == 64
+    # OpenSSL HMAC-SHA256 over the canonical fields, with and without a body.
+    assert (
+        sign_request(share_key, "1700000000", "fixture-nonce", "YWJj")
+        == "0a3d8ccfd1bbb73688da9ef9db396f5cac450a00ea8040390264e8cf3975866a"
+    )
+    assert (
+        sign_request(share_key, "1700000000", "fixture-nonce")
+        == "40bbdcb47d503ae5db071baefd5c3fcc82f7abb3605c63dac83e223b30fe66d1"
+    )
 
 
 def test_gtoken_md5() -> None:
@@ -82,8 +89,20 @@ def test_ecdh_key_exchange_roundtrip() -> None:
     assert session_key.share_key == expected
 
 
-def test_encrypt_login_password_shape() -> None:
-    pub_hex, enc_pw = encrypt_login_password("super-secret")
-    assert pub_hex.startswith("04")
-    assert len(pub_hex) == 130
-    assert len(base64.b64decode(enc_pw)) >= 16
+def test_encrypt_login_password_can_be_decrypted_by_synthetic_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    server_key = ec.derive_private_key(42, ec.SECP256R1())
+    server_public_hex = server_key.public_key().public_bytes(
+        serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint
+    ).hex()
+    crypto = importlib.import_module("custom_components.eufy_omni_c20.api.crypto")
+    monkeypatch.setattr(crypto, "SERVER_STATIC_PUBLIC_KEY_HEX", server_public_hex)
+    client_public_hex, ciphertext = encrypt_login_password("fixture-login-password")
+
+    client_public = ec.EllipticCurvePublicKey.from_encoded_point(
+        ec.SECP256R1(), bytes.fromhex(client_public_hex)
+    )
+    shared = server_key.exchange(ec.ECDH(), client_public)
+    decryptor = Cipher(algorithms.AES(shared), modes.CBC(shared[:16])).decryptor()
+    padded = decryptor.update(base64.b64decode(ciphertext, validate=True)) + decryptor.finalize()
+    unpadder = padding.PKCS7(128).unpadder()
+    assert unpadder.update(padded) + unpadder.finalize() == b"fixture-login-password"

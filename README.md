@@ -11,8 +11,6 @@
 <a href="https://buymeacoffee.com/luiz1361"><img src="https://img.shields.io/badge/Buy%20Me%20A%20Coffee-donate-orange.svg?logo=buymeacoffee" alt="Buy Me A Coffee"></a>
 </p>
 
-The coverage badge measures the Python code under `custom_components` on `main`. Download `test-coverage` from the [CI run](https://github.com/jae-labs/ha-eufy-omni-c20/actions/workflows/ci.yml) to inspect its report.
-
 Standalone Home Assistant custom integration dedicated exclusively to the **eufy Omni C20 (`T2280`)** robot vacuum.
 
 Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA support) and the Anker AIoT mutual-TLS MQTT broker.

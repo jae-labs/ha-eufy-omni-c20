@@ -592,16 +592,18 @@ def decode_clean_stats(raw: str | None) -> dict[str, int]:
         return {}
     out: dict[str, int] = {}
 
-    single = _find_field(fields, 1)
-    if single and single.body is not None:
-        out["session_duration"] = _sub_int(single.body, 1)
-        out["session_area"] = _sub_int(single.body, 2)
-
-    user_total = _find_field(fields, 3)
-    if user_total and user_total.body is not None:
-        out["lifetime_duration"] = _sub_int(user_total.body, 1)
-        out["lifetime_area"] = _sub_int(user_total.body, 2)
-        out["lifetime_clean_count"] = _sub_int(user_total.body, 3)
+    groups = (
+        (1, ("session_duration", "session_area")),
+        (3, ("lifetime_duration", "lifetime_area", "lifetime_clean_count")),
+    )
+    for field_id, names in groups:
+        group = _find_field(fields, field_id)
+        nested = decode_nested(group.body) if group is not None else None
+        if nested is None:
+            continue
+        for index, name in enumerate(names, start=1):
+            metric = _find_field(nested, index)
+            out[name] = metric.int_value if metric is not None and metric.int_value is not None else 0
 
     return out
 

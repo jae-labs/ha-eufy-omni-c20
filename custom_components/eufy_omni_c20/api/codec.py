@@ -545,8 +545,14 @@ def decode_consumables(raw: str | None) -> dict[str, int]:
     out: dict[str, int] = {}
     for field_id, attr in CONSUMABLE_FIELDS:
         part = _find_field(parts, field_id)
-        if part is not None and part.body is not None:
-            out[attr] = _sub_int(part.body, 1)
+        readings = decode_nested(part.body) if part is not None else None
+        if readings is None:
+            continue
+        hours = _find_field(readings, 1)
+        if hours is None:
+            out[attr] = 0
+        elif hours.int_value is not None:
+            out[attr] = hours.int_value
     return out
 
 

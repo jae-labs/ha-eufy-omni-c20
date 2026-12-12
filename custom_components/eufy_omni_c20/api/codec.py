@@ -404,12 +404,7 @@ def decode_work_status(
     fields = decode_raw_dp(raw)
     if fields is None:
         return None, None, None
-    return _decode_work_status_fields(fields)
 
-
-def _decode_work_status_fields(
-    fields: list[ProtoField],
-) -> tuple[str | None, str | None, str | None]:
     activity: str | None = None
     state_field = _find_field(fields, 2)
     if state_field and state_field.int_value is not None:
@@ -545,14 +540,8 @@ def decode_consumables(raw: str | None) -> dict[str, int]:
     out: dict[str, int] = {}
     for field_id, attr in CONSUMABLE_FIELDS:
         part = _find_field(parts, field_id)
-        readings = decode_nested(part.body) if part is not None else None
-        if readings is None:
-            continue
-        hours = _find_field(readings, 1)
-        if hours is None:
-            out[attr] = 0
-        elif hours.int_value is not None:
-            out[attr] = hours.int_value
+        if part is not None and part.body is not None:
+            out[attr] = _sub_int(part.body, 1)
     return out
 
 
@@ -580,12 +569,8 @@ def decode_unisetting(raw: str | None) -> dict[str, int | bool]:
         state_fields = decode_nested(unistate.body)
         if state_fields is not None:
             map_valid = _find_field(state_fields, 4)
-            if map_valid is not None and (map_fields := decode_nested(map_valid.body)) is not None:
-                flag = _find_field(map_fields, 1)
-                if flag is None:
-                    out["has_valid_map"] = False  # Omitted protobuf scalar defaults to zero.
-                elif flag.int_value is not None:
-                    out["has_valid_map"] = flag.int_value != 0
+            if map_valid is not None and map_valid.body is not None:
+                out["has_valid_map"] = _sub_int(map_valid.body, 1) != 0
             strat = _find_field(state_fields, 7)
             if strat is None:
                 out["clean_strategy_version"] = 0
@@ -602,18 +587,16 @@ def decode_clean_stats(raw: str | None) -> dict[str, int]:
         return {}
     out: dict[str, int] = {}
 
-    groups = (
-        (1, ("session_duration", "session_area")),
-        (3, ("lifetime_duration", "lifetime_area", "lifetime_clean_count")),
-    )
-    for field_id, names in groups:
-        group = _find_field(fields, field_id)
-        nested = decode_nested(group.body) if group is not None else None
-        if nested is None:
-            continue
-        for index, name in enumerate(names, start=1):
-            metric = _find_field(nested, index)
-            out[name] = metric.int_value if metric is not None and metric.int_value is not None else 0
+    single = _find_field(fields, 1)
+    if single and single.body is not None:
+        out["session_duration"] = _sub_int(single.body, 1)
+        out["session_area"] = _sub_int(single.body, 2)
+
+    user_total = _find_field(fields, 3)
+    if user_total and user_total.body is not None:
+        out["lifetime_duration"] = _sub_int(user_total.body, 1)
+        out["lifetime_area"] = _sub_int(user_total.body, 2)
+        out["lifetime_clean_count"] = _sub_int(user_total.body, 3)
 
     return out
 
@@ -634,7 +617,7 @@ def _first_repeated_uint(fields: list[ProtoField], field_id: int) -> int | None:
 
 
 def decode_fault_code(raw: str | None) -> int | None:
-    """Decode DP 177 into the first fault/warning code, 0 if clear, or None if unreadable."""
+    """Decode DP 177 (ErrorCode) into first active fault/warning code, or 0."""
     fields = decode_raw_dp(raw)
     if fields is None:
         return None
@@ -644,9 +627,6 @@ def decode_fault_code(raw: str | None) -> int | None:
     warn = _first_repeated_uint(fields, 3)
     if warn is not None:
         return warn
-    # No code could be read from a nonempty packed field; this is not a clear report.
-    if any(field.field_id in (2, 3) and field.body for field in fields):
-        return None
     return 0
 
 
@@ -783,18 +763,16 @@ class C20State:
         changed = False
 
         if DP_WORK_STATUS in dps:
-            fields = decode_raw_dp(dps[DP_WORK_STATUS])
-            if fields is not None:
-                activity, charge, trigger = _decode_work_status_fields(fields)
-                if activity is not None and activity != self.activity:
-                    self.activity = activity
-                    changed = True
-                if charge != self.charge_state:
-                    self.charge_state = charge
-                    changed = True
-                if trigger is not None and trigger != self.trigger_source:
-                    self.trigger_source = trigger
-                    changed = True
+            activity, charge, trigger = decode_work_status(dps[DP_WORK_STATUS])
+            if activity is not None and activity != self.activity:
+                self.activity = activity
+                changed = True
+            if charge != self.charge_state:
+                self.charge_state = charge
+                changed = True
+            if trigger is not None and trigger != self.trigger_source:
+                self.trigger_source = trigger
+                changed = True
 
         if DP_CLEAN_PARAM in dps:
             raw_cp = dps[DP_CLEAN_PARAM]

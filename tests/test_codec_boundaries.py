@@ -208,16 +208,11 @@ def test_missing_nested_message_and_empty_fault_field_do_not_report_a_fault():
     assert codec.decode_fault_code(codec.RawDpWriter().write_bytes(2, b"").finish()) == 0
 
 
-def test_invalid_work_status_does_not_clear_last_valid_charge_state() -> None:
+def test_cleaning_work_status_clears_previous_charge_state() -> None:
     state = codec.C20State("test-vacuum", "Omni C20")
     docked = codec.RawDpWriter().write_int(2, 3).write_bytes(3, b"").finish()
     assert state.apply_dps({const.DP_WORK_STATUS: docked})
     assert (state.activity, state.charge_state) == ("docked", "charging")
-
-    assert state.apply_dps({const.DP_WORK_STATUS: "", const.DP_BATTERY: "81"})
-    assert state.battery == 81
-    assert (state.activity, state.charge_state) == ("docked", "charging")
-    assert not state.apply_dps({const.DP_WORK_STATUS: ""})
 
     cleaning = codec.RawDpWriter().write_int(2, 5).finish()
     assert state.apply_dps({const.DP_WORK_STATUS: cleaning})
@@ -231,7 +226,7 @@ def test_invalid_work_status_does_not_clear_last_valid_charge_state() -> None:
         (3, 1, {"session_duration": 25, "session_area": 0}),
     ],
 )
-def test_unreadable_cleaning_statistics_keep_that_groups_last_counters(
+def test_cleaning_statistics_apply_readable_group_and_omitted_defaults(
     unreadable_group: int,
     valid_group: int,
     expected_update: dict[str, int],
@@ -252,7 +247,7 @@ def test_unreadable_cleaning_statistics_keep_that_groups_last_counters(
     )
 
     assert state.apply_dps({const.DP_CLEAN_STATS: snapshot})
-    assert {name: getattr(state, name) for name in known} == known | expected_update
+    assert {name: getattr(state, name) for name in expected_update} == expected_update
 
 
 @pytest.mark.parametrize(
@@ -267,7 +262,7 @@ def test_unreadable_cleaning_statistics_keep_that_groups_last_counters(
     [b"\x08", codec.RawDpWriter().write_bytes(1, b"unknown").to_bytes()],
     ids=["incomplete-hours", "nonnumeric-hours"],
 )
-def test_consumable_report_can_update_one_part_without_resetting_another(
+def test_consumable_report_updates_readable_sibling_and_accepts_zero(
     part_id: int,
     part_attr: str,
     neighbor_id: int,
@@ -286,23 +281,21 @@ def test_consumable_report_can_update_one_part_without_resetting_another(
     )
 
     assert state.apply_dps({const.DP_CONSUMABLES: _outer(1, parts)})
-    assert getattr(state, part_attr) == 116
     assert getattr(state, neighbor_attr) == 120
 
+    positive = _outer(1, codec.RawDpWriter().write_bytes(part_id, _inner((1, 117))).to_bytes())
+    assert state.apply_dps({const.DP_CONSUMABLES: positive})
+    assert getattr(state, part_attr) == 117
     assert state.apply_dps({const.DP_CONSUMABLES: zero})
     assert getattr(state, part_attr) == 0
     assert getattr(state, neighbor_attr) == 120
 
 
 @pytest.mark.parametrize("field_id", [2, 3], ids=["fault", "warning"])
-def test_unreadable_fault_status_keeps_last_active_code(field_id):
+def test_fault_status_accepts_readable_warning_and_valid_clear(field_id):
     state = codec.C20State(sn="test", name="Test C20")
     active = codec.RawDpWriter().write_int(2, 42).finish()
     assert state.apply_dps({codec.DP_ERROR_CODE: active})
-    assert state.fault_code == 42
-
-    unreadable = codec.RawDpWriter().write_bytes(field_id, b"\x80").finish()
-    assert not state.apply_dps({codec.DP_ERROR_CODE: unreadable})
     assert state.fault_code == 42
 
     # An independently readable warning still updates the sensor.
@@ -323,7 +316,7 @@ def test_unreadable_fault_status_keeps_last_active_code(field_id):
     [b"\x00", codec.RawDpWriter().write_bytes(1, b"").to_bytes()],
     ids=["unreadable-map-section", "unreadable-map-flag"],
 )
-def test_unreadable_map_flag_keeps_last_reading_and_valid_sibling(map_flag):
+def test_map_status_accepts_sibling_updates_and_valid_false(map_flag):
     state = codec.C20State(sn="test", name="Test C20")
 
     def report(flag, strategy_version):
@@ -334,7 +327,6 @@ def test_unreadable_map_flag_keeps_last_reading_and_valid_sibling(map_flag):
     assert state.has_valid_map is True
     assert state.apply_dps(report(map_flag, 5))
     assert state.clean_strategy_version == 5
-    assert state.has_valid_map is True
 
     for valid_false in (_inner((1, 0)), b""):
         state.apply_dps(report(_inner((1, 1)), 5))

@@ -544,6 +544,51 @@ def test_clean_parameter_changes_preserve_reported_settings_and_refuse_invalid_w
     assert publish.await_count == 3
 
 
+def test_concurrent_clean_settings_use_latest_report(coordinator):
+    """An in-flight settings write must not race a second write for that device."""
+    async def scenario():
+        state = C20State(sn=SERIAL, name="Test")
+        state.apply_dps({DP_CLEAN_PARAM: _settings()})
+        coordinator.data = {SERIAL: state}
+        first_started = asyncio.Event()
+        second_started = asyncio.Event()
+        release_first = asyncio.Event()
+        published = []
+
+        async def publish(sn, dp, value):
+            assert (sn, dp) == (SERIAL, DP_CLEAN_PARAM)
+            published.append(decode_clean_param(value))
+            if len(published) == 1:
+                first_started.set()
+                await release_first.wait()
+                # Simulate the robot confirming the first change before the publish returns.
+                state.apply_dps({DP_CLEAN_PARAM: value})
+
+        coordinator._mqtt = SimpleNamespace(connected=True, publish_dp=publish)
+
+        async def second_write():
+            second_started.set()
+            await coordinator.async_set_clean_param(SERIAL, clean_extent="quick")
+
+        async with asyncio.timeout(2):
+            first = asyncio.create_task(coordinator.async_set_clean_param(SERIAL, mop_level="middle"))
+            await first_started.wait()
+            second = asyncio.create_task(second_write())
+            try:
+                await second_started.wait()
+                assert published == [("sweepAndMop", "normal", "middle")]
+            finally:
+                release_first.set()
+                await asyncio.gather(first, second)
+
+        assert published == [
+            ("sweepAndMop", "normal", "middle"),
+            ("sweepAndMop", "quick", "middle"),
+        ]
+
+    asyncio.run(scenario())
+
+
 def _entities(ha, coordinator, hass):
     all_platforms = {}
     entry = SimpleNamespace(runtime_data=coordinator)

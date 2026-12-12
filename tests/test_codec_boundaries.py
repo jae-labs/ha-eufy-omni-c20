@@ -316,3 +316,27 @@ def test_unreadable_fault_status_keeps_last_active_code(field_id):
         state.apply_dps({codec.DP_ERROR_CODE: active})
         assert state.apply_dps({codec.DP_ERROR_CODE: clear})
         assert state.fault_code == 0
+
+
+@pytest.mark.parametrize(
+    "map_flag",
+    [b"\x00", codec.RawDpWriter().write_bytes(1, b"").to_bytes()],
+    ids=["unreadable-map-section", "unreadable-map-flag"],
+)
+def test_unreadable_map_flag_keeps_last_reading_and_valid_sibling(map_flag):
+    state = codec.C20State(sn="test", name="Test C20")
+
+    def report(flag, strategy_version):
+        unistate = codec.RawDpWriter().write_bytes(4, flag).write_int(7, strategy_version).to_bytes()
+        return {const.DP_SETTINGS: _outer(10, unistate)}
+
+    assert state.apply_dps(report(_inner((1, 1)), 4))
+    assert state.has_valid_map is True
+    assert state.apply_dps(report(map_flag, 5))
+    assert state.clean_strategy_version == 5
+    assert state.has_valid_map is True
+
+    for valid_false in (_inner((1, 0)), b""):
+        state.apply_dps(report(_inner((1, 1)), 5))
+        assert state.apply_dps(report(valid_false, 5))
+        assert state.has_valid_map is False

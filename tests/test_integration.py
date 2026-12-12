@@ -645,6 +645,27 @@ def test_entities_registered_with_device_identity_and_safe_unknown_state(ha, coo
     assert all(e.is_on is None for name in ("switch", "binary_sensor") for e in platforms[name])
 
 
+
+def test_cleaning_sensor_metadata_distinguishes_sessions_from_lifetime_totals(ha, coordinator, hass):
+    coordinator.data = {SERIAL: C20State(sn=SERIAL, name="Test C20")}
+    sensors = {
+        entity.entity_description.key: entity.entity_description
+        for entity in _entities(ha, coordinator, hass)["sensor"]
+    }
+    # Home Assistant uses these classes for long-term averages vs. accumulated totals.
+    expected = {
+        "session_duration": ("measurement", "s"),
+        "session_area": ("measurement", "m²"),
+        "lifetime_duration": ("total_increasing", "s"),
+        "lifetime_area": ("total_increasing", "m²"),
+        "lifetime_clean_count": ("total_increasing", None),
+    }
+    assert {
+        key: (sensors[key].state_class, sensors[key].native_unit_of_measurement)
+        for key in expected
+    } == expected
+
+
 def test_entity_controls_dispatch_only_allowed_options(ha, coordinator, hass, monkeypatch):
     state = C20State(sn=SERIAL, name="Test")
     coordinator.data = {SERIAL: state}

@@ -580,8 +580,12 @@ def decode_unisetting(raw: str | None) -> dict[str, int | bool]:
         state_fields = decode_nested(unistate.body)
         if state_fields is not None:
             map_valid = _find_field(state_fields, 4)
-            if map_valid is not None and map_valid.body is not None:
-                out["has_valid_map"] = _sub_int(map_valid.body, 1) != 0
+            if map_valid is not None and (map_fields := decode_nested(map_valid.body)) is not None:
+                flag = _find_field(map_fields, 1)
+                if flag is None:
+                    out["has_valid_map"] = False  # Omitted protobuf scalar defaults to zero.
+                elif flag.int_value is not None:
+                    out["has_valid_map"] = flag.int_value != 0
             strat = _find_field(state_fields, 7)
             if strat is None:
                 out["clean_strategy_version"] = 0

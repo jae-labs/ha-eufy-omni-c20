@@ -37,6 +37,7 @@ Unreadable work-status reports leave the last valid charging status intact. Unre
 | `binary_sensor` | Has valid map, Mop corner clean, Child lock, Multi-map |
 
 The Fault code sensor keeps its last known reading when a fault report is unreadable. A valid clear report still resets it to `0`.
+The Has valid map binary sensor also keeps its last known reading when its map status is unreadable.
 
 ## Quick Start
 

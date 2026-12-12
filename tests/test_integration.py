@@ -673,6 +673,14 @@ def test_cleaning_sensor_metadata_distinguishes_sessions_from_lifetime_totals(ha
         "lifetime_duration": ("total_increasing", "s"),
         "lifetime_area": ("total_increasing", "m²"),
         "lifetime_clean_count": ("total_increasing", None),
+        # Maintenance counters track accumulated hours, not one cleaning session.
+        "dust_bag_hours": ("total_increasing", "h"),
+        "filter_hours": ("total_increasing", "h"),
+        "mop_hours": ("total_increasing", "h"),
+        "rolling_brush_hours": ("total_increasing", "h"),
+        "side_brush_hours": ("total_increasing", "h"),
+        "scraper_hours": ("total_increasing", "h"),
+        "sensor_hours": ("total_increasing", "h"),
     }
     assert {
         key: (sensors[key].state_class, sensors[key].native_unit_of_measurement)

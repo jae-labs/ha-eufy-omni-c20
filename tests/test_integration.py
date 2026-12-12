@@ -646,6 +646,20 @@ def test_entities_registered_with_device_identity_and_safe_unknown_state(ha, coo
 
 
 
+@pytest.mark.parametrize("percentage", [0, 100])
+def test_registered_battery_sensor_displays_valid_charge_endpoints(ha, coordinator, hass, percentage):
+    state = C20State(sn=SERIAL, name="Test C20")
+    coordinator.data = {SERIAL: state}
+    entities = []
+    entry = SimpleNamespace(runtime_data=coordinator)
+    asyncio.run(ha.sensor.async_setup_entry(hass, entry, entities.extend))
+    battery = next(entity for entity in entities if entity.entity_description.key == "battery")
+
+    assert battery.native_value is None
+    state.apply_dps({DP_BATTERY: str(percentage)})
+    assert battery.native_value == percentage
+
+
 def test_cleaning_sensor_metadata_distinguishes_sessions_from_lifetime_totals(ha, coordinator, hass):
     coordinator.data = {SERIAL: C20State(sn=SERIAL, name="Test C20")}
     sensors = {

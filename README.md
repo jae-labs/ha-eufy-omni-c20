@@ -25,8 +25,6 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ## Entities
 
-Unreadable work-status reports leave the last valid charging status intact. Unreadable cleaning-statistics sections also leave their last valid counters intact. Unreadable consumable readings leave the affected part’s last valid hours intact.
-
 | Platform | Entities |
 | --- | --- |
 | `vacuum` | Start (auto-clean / resume), pause, return to base, locate, fan speed (`Quiet`, `Standard`, `Turbo`, `Max`), live activity |
@@ -35,9 +33,6 @@ Unreadable work-status reports leave the last valid charging status intact. Unre
 | `select` | Suction level (`DP 158`), Cleaning mode, Water flow, Cleaning intensity (`DP 154`, preserving unknown protobuf fields) |
 | `sensor` | Battery, Charge state, Dock state, Last trigger, Last/lifetime clean duration & area, Lifetime clean count, Fault code, Wi-Fi signal, Speaker volume, Carpet strategy, Clean passes, Clean strategy version, Consumable hours (dust bag, filter, mop, rolling brush, side brush, scraper, sensors) |
 | `binary_sensor` | Has valid map, Mop corner clean, Child lock, Multi-map |
-
-The Fault code sensor keeps its last known reading when a fault report is unreadable. A valid clear report still resets it to `0`.
-The Has valid map binary sensor also keeps its last known reading when its map status is unreadable.
 
 ## Quick Start
 

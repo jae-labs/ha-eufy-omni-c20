@@ -222,3 +222,34 @@ def test_invalid_work_status_does_not_clear_last_valid_charge_state() -> None:
     cleaning = codec.RawDpWriter().write_int(2, 5).finish()
     assert state.apply_dps({const.DP_WORK_STATUS: cleaning})
     assert (state.activity, state.charge_state) == ("cleaning", None)
+
+
+@pytest.mark.parametrize(
+    ("unreadable_group", "valid_group", "expected_update"),
+    [
+        (1, 3, {"lifetime_duration": 25, "lifetime_area": 0, "lifetime_clean_count": 0}),
+        (3, 1, {"session_duration": 25, "session_area": 0}),
+    ],
+)
+def test_unreadable_cleaning_statistics_keep_that_groups_last_counters(
+    unreadable_group: int,
+    valid_group: int,
+    expected_update: dict[str, int],
+) -> None:
+    known = {
+        "session_duration": 60,
+        "session_area": 5,
+        "lifetime_duration": 8000,
+        "lifetime_area": 100,
+        "lifetime_clean_count": 10,
+    }
+    state = codec.C20State("test-vacuum", "Omni C20", **known)
+    snapshot = (
+        codec.RawDpWriter()
+        .write_bytes(unreadable_group, b"\x00")
+        .write_bytes(valid_group, _inner((1, 25)))
+        .finish()
+    )
+
+    assert state.apply_dps({const.DP_CLEAN_STATS: snapshot})
+    assert {name: getattr(state, name) for name in known} == known | expected_update

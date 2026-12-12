@@ -7,7 +7,6 @@
 
 ## Commands
 
-- `uv run --locked --no-build pytest -v` — run unit tests
 - `uv run --locked --no-build ruff check .` — lint
 - `lefthook run pre-commit` — run configured pre-commit checks (`lefthook.yml`)
 
@@ -19,7 +18,12 @@
 - Keep zero external protobuf dependencies. Commit `uv.lock` whenever development dependencies change.
 - All code changes must go through a pull request with passing CI checks; merge only after CI passes.
 - Every time code changes, scan and update affected docs and CI workflows in the same change.
-- Keep tests aligned with behavior changes. Add tests for new behavior, update tests when behavior changes, and remove tests for deleted behavior while keeping coverage for behavior that remains. Use synthetic fixtures, assert observable outcomes, and run the relevant tests before submitting changes.
+
+## Testing
+
+Follow the [JAE Labs testing guidelines](https://github.com/jae-labs/.github/blob/main/AGENTS.md#testing).
+
+- Run `uv run --locked --no-build pytest -v` for unit tests.
 
 ## Engineering Principles & Org Standards
 

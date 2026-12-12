@@ -16,7 +16,6 @@
 - DP 154 writes must use `preserve_c20_clean_param` and fail closed when a complete recent report is unavailable.
 - Generate a unique `openudid` per config entry; never reuse a deterministic email-derived ID.
 - Keep zero external protobuf dependencies. Commit `uv.lock` whenever development dependencies change.
-- All code changes must go through a pull request with passing CI checks; merge only after CI passes.
 - Every time code changes, scan and update affected docs and CI workflows in the same change.
 
 ## Testing

@@ -253,3 +253,42 @@ def test_unreadable_cleaning_statistics_keep_that_groups_last_counters(
 
     assert state.apply_dps({const.DP_CLEAN_STATS: snapshot})
     assert {name: getattr(state, name) for name in known} == known | expected_update
+
+
+@pytest.mark.parametrize(
+    ("part_id", "part_attr", "neighbor_id", "neighbor_attr"),
+    [
+        (1, "side_brush_hours", 3, "filter_hours"),
+        (3, "filter_hours", 1, "side_brush_hours"),
+    ],
+)
+@pytest.mark.parametrize(
+    "unusable",
+    [b"\x08", codec.RawDpWriter().write_bytes(1, b"unknown").to_bytes()],
+    ids=["incomplete-hours", "nonnumeric-hours"],
+)
+def test_consumable_report_can_update_one_part_without_resetting_another(
+    part_id: int,
+    part_attr: str,
+    neighbor_id: int,
+    neighbor_attr: str,
+    unusable: bytes,
+) -> None:
+    zero = _outer(1, codec.RawDpWriter().write_bytes(part_id, b"").to_bytes())
+    assert codec.decode_consumables(zero) == {part_attr: 0}
+
+    state = codec.C20State("test-vacuum", "Omni C20", side_brush_hours=116, filter_hours=116)
+    parts = (
+        codec.RawDpWriter()
+        .write_bytes(part_id, unusable)
+        .write_bytes(neighbor_id, _inner((1, 120)))
+        .to_bytes()
+    )
+
+    assert state.apply_dps({const.DP_CONSUMABLES: _outer(1, parts)})
+    assert getattr(state, part_attr) == 116
+    assert getattr(state, neighbor_attr) == 120
+
+    assert state.apply_dps({const.DP_CONSUMABLES: zero})
+    assert getattr(state, part_attr) == 0
+    assert getattr(state, neighbor_attr) == 120

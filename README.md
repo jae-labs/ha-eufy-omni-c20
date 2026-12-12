@@ -25,7 +25,7 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ## Entities
 
-Unreadable work-status reports leave the last valid charging status intact. Unreadable cleaning-statistics sections also leave their last valid counters intact.
+Unreadable work-status reports leave the last valid charging status intact. Unreadable cleaning-statistics sections also leave their last valid counters intact. Unreadable consumable readings leave the affected part’s last valid hours intact.
 
 | Platform | Entities |
 | --- | --- |

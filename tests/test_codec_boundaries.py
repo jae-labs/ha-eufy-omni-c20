@@ -206,3 +206,19 @@ def test_crypto_rejects_truncated_payload_and_signs_empty_body():
 def test_missing_nested_message_and_empty_fault_field_do_not_report_a_fault():
     assert codec.decode_nested(None) is None
     assert codec.decode_fault_code(codec.RawDpWriter().write_bytes(2, b"").finish()) == 0
+
+
+def test_invalid_work_status_does_not_clear_last_valid_charge_state() -> None:
+    state = codec.C20State("test-vacuum", "Omni C20")
+    docked = codec.RawDpWriter().write_int(2, 3).write_bytes(3, b"").finish()
+    assert state.apply_dps({const.DP_WORK_STATUS: docked})
+    assert (state.activity, state.charge_state) == ("docked", "charging")
+
+    assert state.apply_dps({const.DP_WORK_STATUS: "", const.DP_BATTERY: "81"})
+    assert state.battery == 81
+    assert (state.activity, state.charge_state) == ("docked", "charging")
+    assert not state.apply_dps({const.DP_WORK_STATUS: ""})
+
+    cleaning = codec.RawDpWriter().write_int(2, 5).finish()
+    assert state.apply_dps({const.DP_WORK_STATUS: cleaning})
+    assert (state.activity, state.charge_state) == ("cleaning", None)

@@ -25,6 +25,8 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ## Entities
 
+Unreadable work-status reports leave the last valid charging status intact.
+
 | Platform | Entities |
 | --- | --- |
 | `vacuum` | Start (auto-clean / resume), pause, return to base, locate, fan speed (`Quiet`, `Standard`, `Turbo`, `Max`), live activity |

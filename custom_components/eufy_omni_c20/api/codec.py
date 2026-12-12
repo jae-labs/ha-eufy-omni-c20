@@ -404,7 +404,12 @@ def decode_work_status(
     fields = decode_raw_dp(raw)
     if fields is None:
         return None, None, None
+    return _decode_work_status_fields(fields)
 
+
+def _decode_work_status_fields(
+    fields: list[ProtoField],
+) -> tuple[str | None, str | None, str | None]:
     activity: str | None = None
     state_field = _find_field(fields, 2)
     if state_field and state_field.int_value is not None:
@@ -763,16 +768,18 @@ class C20State:
         changed = False
 
         if DP_WORK_STATUS in dps:
-            activity, charge, trigger = decode_work_status(dps[DP_WORK_STATUS])
-            if activity is not None and activity != self.activity:
-                self.activity = activity
-                changed = True
-            if charge != self.charge_state:
-                self.charge_state = charge
-                changed = True
-            if trigger is not None and trigger != self.trigger_source:
-                self.trigger_source = trigger
-                changed = True
+            fields = decode_raw_dp(dps[DP_WORK_STATUS])
+            if fields is not None:
+                activity, charge, trigger = _decode_work_status_fields(fields)
+                if activity is not None and activity != self.activity:
+                    self.activity = activity
+                    changed = True
+                if charge != self.charge_state:
+                    self.charge_state = charge
+                    changed = True
+                if trigger is not None and trigger != self.trigger_source:
+                    self.trigger_source = trigger
+                    changed = True
 
         if DP_CLEAN_PARAM in dps:
             raw_cp = dps[DP_CLEAN_PARAM]

@@ -36,6 +36,8 @@ Unreadable work-status reports leave the last valid charging status intact. Unre
 | `sensor` | Battery, Charge state, Dock state, Last trigger, Last/lifetime clean duration & area, Lifetime clean count, Fault code, Wi-Fi signal, Speaker volume, Carpet strategy, Clean passes, Clean strategy version, Consumable hours (dust bag, filter, mop, rolling brush, side brush, scraper, sensors) |
 | `binary_sensor` | Has valid map, Mop corner clean, Child lock, Multi-map |
 
+The Fault code sensor keeps its last known reading when a fault report is unreadable. A valid clear report still resets it to `0`.
+
 ## Quick Start
 
 Home Assistant compatibility is declared in [`hacs.json`](hacs.json).

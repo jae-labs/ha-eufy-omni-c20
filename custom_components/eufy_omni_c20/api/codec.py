@@ -630,7 +630,7 @@ def _first_repeated_uint(fields: list[ProtoField], field_id: int) -> int | None:
 
 
 def decode_fault_code(raw: str | None) -> int | None:
-    """Decode DP 177 (ErrorCode) into first active fault/warning code, or 0."""
+    """Decode DP 177 into the first fault/warning code, 0 if clear, or None if unreadable."""
     fields = decode_raw_dp(raw)
     if fields is None:
         return None
@@ -640,6 +640,9 @@ def decode_fault_code(raw: str | None) -> int | None:
     warn = _first_repeated_uint(fields, 3)
     if warn is not None:
         return warn
+    # No code could be read from a nonempty packed field; this is not a clear report.
+    if any(field.field_id in (2, 3) and field.body for field in fields):
+        return None
     return 0
 
 

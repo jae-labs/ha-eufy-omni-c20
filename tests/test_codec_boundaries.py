@@ -292,3 +292,27 @@ def test_consumable_report_can_update_one_part_without_resetting_another(
     assert state.apply_dps({const.DP_CONSUMABLES: zero})
     assert getattr(state, part_attr) == 0
     assert getattr(state, neighbor_attr) == 120
+
+
+@pytest.mark.parametrize("field_id", [2, 3], ids=["fault", "warning"])
+def test_unreadable_fault_status_keeps_last_active_code(field_id):
+    state = codec.C20State(sn="test", name="Test C20")
+    active = codec.RawDpWriter().write_int(2, 42).finish()
+    assert state.apply_dps({codec.DP_ERROR_CODE: active})
+    assert state.fault_code == 42
+
+    unreadable = codec.RawDpWriter().write_bytes(field_id, b"\x80").finish()
+    assert not state.apply_dps({codec.DP_ERROR_CODE: unreadable})
+    assert state.fault_code == 42
+
+    # An independently readable warning still updates the sensor.
+    warning = codec.RawDpWriter().write_bytes(field_id, b"\x80").write_int(3, 9).finish()
+    assert state.apply_dps({codec.DP_ERROR_CODE: warning})
+    assert state.fault_code == 9
+
+    # Real decoded zero and an explicitly empty code list still clear the sensor.
+    clear_reports = (codec.RawDpWriter().write_int(field_id, 0).finish(), _outer(field_id, b""))
+    for clear in clear_reports:
+        state.apply_dps({codec.DP_ERROR_CODE: active})
+        assert state.apply_dps({codec.DP_ERROR_CODE: clear})
+        assert state.fault_code == 0

@@ -25,6 +25,7 @@ from custom_components.eufy_omni_c20.api.codec import (
     C20State,
     RawDpWriter,
     decode_clean_param,
+    decode_nested,
     decode_raw_dp,
 )
 from custom_components.eufy_omni_c20.const import (
@@ -534,6 +535,16 @@ def test_clean_parameter_changes_preserve_reported_settings_and_refuse_invalid_w
         asyncio.run(coordinator.async_set_clean_param(sn, **changes))
         assert publish.await_args.args[:2] == (sn, DP_CLEAN_PARAM)
         assert decode_clean_param(publish.await_args.args[2]) == expected
+        if "mop_level" in changes:
+            outer = decode_raw_dp(publish.await_args.args[2])
+            assert outer is not None and outer[0].body is not None
+            inner = decode_nested(outer[0].body)
+            assert inner is not None
+            fields = {field.field_id: field for field in inner}
+            assert fields[2].body == b"\x08\x01"
+            mop = decode_nested(fields[4].body)
+            assert mop is not None
+            assert {field.field_id: field.int_value for field in mop}[2] == 1
         assert state.raw_clean_param == _settings()
     state.clean_type = "sweep"
     with pytest.raises(HAError, match="mopping mode"):

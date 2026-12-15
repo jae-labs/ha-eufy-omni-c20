@@ -70,6 +70,10 @@ pyproject.toml                 test dependency declarations and pytest/Ruff conf
 uv.lock                        locked development and CI dependencies
 ```
 
+## Local checks
+
+Run `make ci` with uv for Ruff and offline tests. Use `make lint` or `make test` separately and `make fmt` to apply Ruff formatting.
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/jae-labs/ha-eufy-omni-c20?tab=contributing-ov-file).

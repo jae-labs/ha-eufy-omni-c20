@@ -82,7 +82,7 @@ Apply these defaults to new code and tests while preserving platform- or API-req
 
 ## Commands
 
-- `uv run --locked --no-build ruff check .` — lint
+- `make ci` runs `make lint` and `make test` using the locked uv environment. Use `make fmt` to apply formatting.
 
 ## Constraints
 

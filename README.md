@@ -46,31 +46,6 @@ Home Assistant compatibility is declared in [`hacs.json`](hacs.json).
 2. Install **Eufy Omni C20** and restart Home Assistant.
 3. Go to **Settings → Devices & Services → Add Integration → Eufy Omni C20** and sign in with your Eufy account.
 
-### Local Development
-
-Python requirements are in [`pyproject.toml`](pyproject.toml) and the development version is in
-[`.python-version`](.python-version). Use [`uv`](https://docs.astral.sh/uv/) with [`uv.lock`](uv.lock).
-
-1. Run the test suite.
-
-   ```bash
-   uv run --locked --no-build pytest -v
-   ```
-
-2. Run the linter.
-
-   ```bash
-   uv run --locked --no-build ruff check .
-   ```
-
-Common commands:
-
-| Command | Purpose |
-| --- | --- |
-| `uv run --locked --no-build pytest -v` | Run unit tests |
-| `uv run --locked --no-build ruff check .` | Run Ruff lint checks |
-| `python3 -m py_compile custom_components/eufy_omni_c20/*.py custom_components/eufy_omni_c20/api/*.py` | Verify syntax |
-
 ## Project Structure
 
 ```text

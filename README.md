@@ -38,8 +38,6 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 Home Assistant compatibility is declared in [`hacs.json`](hacs.json).
 
-### Home Assistant (HACS / Marketplace)
-
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jae-labs&repository=ha-eufy-omni-c20&category=integration)
 
 1. Add `https://github.com/jae-labs/ha-eufy-omni-c20` as a custom **Integration** repository in HACS / Marketplace.

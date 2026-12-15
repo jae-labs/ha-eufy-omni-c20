@@ -86,7 +86,7 @@ Apply these defaults to new code and tests while preserving platform- or API-req
 - Scope strictly to model `T2280`; ignore all other Eufy devices.
 - DP 154 writes must use `preserve_c20_clean_param` and fail closed when a complete recent report is unavailable.
 - Generate a unique `openudid` per config entry; never reuse a deterministic email-derived ID.
-- Keep zero external protobuf dependencies. Commit `uv.lock` whenever development dependencies change.
+- Keep zero external protobuf dependencies.
 
 ## Testing
 

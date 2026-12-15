@@ -1,5 +1,10 @@
 ---
-glob_matcher: doublestar
+remotes:
+  - git_url: https://github.com/jae-labs/.github.git
+    ref: main
+    refetch_frequency: 24h
+    configs:
+      - lefthook/base.yml
 
 pre-commit:
   jobs:
@@ -10,14 +15,6 @@ pre-commit:
     - name: python-lint
       glob: "**/*.py"
       run: uv run --locked --no-build ruff check {staged_files}
-    - name: github-actions-lint
-      glob: ".github/workflows/*.{yml,yaml}"
-      run: actionlint {staged_files}
-    - name: markdown-lint
-      glob: "**/*.md"
-      run: markdownlint-cli2 {staged_files}
-    - name: secrets-scan
-      run: gitleaks protect --staged --redact --verbose
 
 pre-push:
   jobs:

@@ -17,11 +17,9 @@ Connects directly to Eufy Passport (`algo_ecdh` HTTPS with Captcha and 2FA suppo
 
 ## Stack
 
-- Python, Home Assistant
-- `aiohttp` and `cryptography`
-- `paho-mqtt`, Anker AIoT MQTT
-- Pure-Python protobuf DP codec
-- Pytest and Ruff
+- **Platform:** Python, Home Assistant
+- **Libraries:** `aiohttp`, `cryptography`, `paho-mqtt`
+- **Protocol & API:** Eufy Cloud HTTPS API, Anker AIoT mutual-TLS MQTT, pure-Python protobuf DP codec
 
 ## Entities
 

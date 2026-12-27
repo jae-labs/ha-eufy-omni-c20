@@ -10,7 +10,7 @@ dependencies = [
 [dependency-groups]
 dev = [
     "aiohttp",
-    "coverage==7.18.0",
+    "coverage==7.18.1",
     "cryptography",
     "pytest",
     "ruff",
